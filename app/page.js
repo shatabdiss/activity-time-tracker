@@ -15,6 +15,10 @@ import {
   Square,
   Trash2,
   CalendarDays,
+  ChartNoAxesColumnIncreasing,
+  Download,
+  History,
+  Timer,
 } from "lucide-react";
 
 import {
@@ -41,6 +45,7 @@ import {
   summarizeToday,
 } from "./tracker";
 import SessionEditor from "./session-editor";
+import Thoughts from "./thoughts";
 
 const icons = {
   Study: BookOpen,
@@ -267,27 +272,34 @@ export default function Home() {
   });
 
   return (
-    <main className="min-h-screen bg-[#0b1120] text-slate-100 p-5 md:p-10">
-      <div className="max-w-6xl mx-auto">
+    <main id="dashboard" className="min-h-screen">
+      <header className="border-b border-slate-800 bg-[#101822]">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 sm:px-6 lg:px-8">
+          <a href="#dashboard" className="inline-flex items-center gap-3 rounded-lg text-xl font-bold tracking-tight">
+            <span className="grid size-9 place-items-center rounded-xl bg-teal-300 text-slate-950">
+              <Timer size={21} aria-hidden="true" />
+            </span>
+            TimeTrack
+          </a>
+          <nav aria-label="Dashboard" className="flex flex-wrap gap-1 text-sm font-medium text-slate-300 sm:gap-3">
+            <a href="#timer" className="rounded-lg px-2 py-2 hover:bg-teal-400/10 hover:text-teal-300">Timer</a>
+            <a href="#summary" className="rounded-lg px-2 py-2 hover:bg-teal-400/10 hover:text-teal-300">Summary</a>
+            <a href="#history" className="rounded-lg px-2 py-2 hover:bg-teal-400/10 hover:text-teal-300">History</a>
+            <a href="#thoughts" className="rounded-lg px-2 py-2 hover:bg-teal-400/10 hover:text-teal-300">Thoughts</a>
+          </nav>
+        </div>
+      </header>
 
-        {/* Header */}
-        <header className="flex flex-wrap justify-between items-center gap-3 mb-10">
-          <div>
-            <h1 className="text-3xl font-bold text-teal-400">
-              TimeTrack
-            </h1>
-            <p className="text-slate-400 mt-1">
-              Make every hour count.
-            </p>
-          </div>
-
+      <div className="mx-auto max-w-7xl px-4 pb-10 pt-7 sm:px-6 sm:pt-9 lg:px-8">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Activity Dashboard</h1>
           {now !== null && (
-            <div className="flex items-center gap-2 text-sm text-slate-300">
-              <CalendarDays size={18} aria-hidden="true" />
+            <div className="dashboard-inset flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-slate-300">
+              <CalendarDays size={16} className="text-teal-300" aria-hidden="true" />
               {new Date(now).toLocaleDateString("en-US", dateFormat)}
             </div>
           )}
-        </header>
+        </div>
 
         {storageError && (
           <p role="alert" className="mb-5 rounded-xl border border-rose-900 bg-rose-950/50 p-4 text-rose-200">
@@ -295,215 +307,233 @@ export default function Home() {
           </p>
         )}
 
-        {/* Today's Summary */}
-        <section aria-label="Today’s summary" className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8">
-          <div className="bg-[#151f32] border border-slate-800 rounded-2xl p-5 sm:p-6">
-            <Clock className="text-teal-400 mb-3" aria-hidden="true" />
-            <h2 className="text-slate-400 text-sm">Total tracked today</h2>
-            <p className="text-3xl font-bold mt-2 tabular-nums">{formatTime(summary?.seconds ?? 0)}</p>
-          </div>
-
-          <div className="bg-[#151f32] border border-slate-800 rounded-2xl p-5 sm:p-6">
-            <BookOpen className="text-teal-400 mb-3" aria-hidden="true" />
-            <h2 className="text-slate-400 text-sm">Time by activity today</h2>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 mt-3">
-              {activityCategories.map((name) => (
-                <div key={name} className="flex flex-wrap justify-between gap-x-2 text-sm">
-                  <dt className="text-slate-300">{name}</dt>
-                  <dd className="tabular-nums">{formatTime(summary?.totals.get(name) ?? 0)}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
-
-        {/* Timer */}
-        <section className="bg-[#151f32] border border-slate-800 rounded-2xl p-5 sm:p-7 mb-8">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-xl font-semibold">Current Session</h2>
-            {session && (
-              <span role="status" className="text-sm bg-teal-500/10 text-teal-300 px-3 py-1 rounded-full">
-                {session.running ? "● Running" : "Paused"}
-              </span>
-            )}
-          </div>
-
-          <div className="text-center py-5">
-            <p role="timer" className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-wider tabular-nums">
-              {formatTime(elapsed)}
-            </p>
-            <p className="text-slate-400 mt-3 wrap-anywhere">
-              {session
-                ? `${session.activity}${session.description ? " · " + session.description : ""}`
-                : `Selected activity: ${selectedActivity}`}
-            </p>
-          </div>
-
-          {!session && (
-            <>
-              <input
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder={selectedActivity === "Other" ? "Enter a custom activity name (optional)" : "What are you working on? (Optional)"}
-                aria-label={selectedActivity === "Other" ? "Custom activity name (optional)" : "Session description (optional)"}
-                maxLength={60}
-                className="w-full bg-[#0b1120] border border-slate-700 rounded-xl p-3 mb-4 outline-none focus:border-teal-400"
-              />
-              <button
-                onClick={startTimer}
-                disabled={snapshot === null}
-                className="w-full bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold py-3 rounded-xl flex justify-center items-center gap-2"
-              >
-                <Play size={18} /> Start Timer
-              </button>
-            </>
-          )}
-
-          {session && (
-            <div className="flex gap-3">
-              {session.running ? (
-                <button
-                  onClick={pauseTimer}
-                  className="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 px-2 py-3 rounded-xl flex items-center justify-center gap-2 font-semibold"
-                >
-                  <Pause size={18} /> Pause
-                </button>
-              ) : (
-                <button
-                  onClick={resumeTimer}
-                  className="flex-1 bg-teal-500 hover:bg-teal-400 text-slate-950 px-2 py-3 rounded-xl flex items-center justify-center gap-2 font-semibold"
-                >
-                  <Play size={18} /> Resume
-                </button>
+        <div className="mb-5 grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          {/* Timer */}
+          <section id="timer" className="dashboard-panel dashboard-timer scroll-mt-5 p-4 sm:p-6 lg:col-start-1 lg:row-start-1">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-3 text-lg font-semibold">
+                <span className="dashboard-heading-icon"><Timer size={19} aria-hidden="true" /></span>
+                Current Session
+              </h2>
+              {session && (
+                <span role="status" className="text-sm bg-teal-500/10 text-teal-300 px-3 py-1 rounded-full">
+                  {session.running ? "● Running" : "Paused"}
+                </span>
               )}
-
-              <button
-                onClick={stopTimer}
-                className="flex-1 bg-rose-500 hover:bg-rose-400 text-slate-950 px-2 py-3 rounded-xl flex items-center justify-center gap-2 font-semibold"
-              >
-                <Square size={16} /> Stop & Save
-              </button>
             </div>
-          )}
-        </section>
 
-        {/* Activities */}
-        <section className="bg-[#151f32] border border-slate-800 rounded-2xl p-5 sm:p-6 mb-8">
-          <h2 className="text-xl font-semibold mb-5">Choose Activity</h2>
+            <div className="dashboard-inset dashboard-timer-face mb-4 rounded-2xl px-2 py-6 text-center sm:py-7">
+              <p role="timer" className="font-mono text-[clamp(2.3rem,8vw,4.5rem)] font-semibold leading-none tracking-tight tabular-nums">
+                {formatTime(elapsed)}
+              </p>
+              <p className="text-slate-400 mt-3 wrap-anywhere">
+                {session
+                  ? `${session.activity}${session.description ? " · " + session.description : ""}`
+                  : `Selected activity: ${selectedActivity}`}
+              </p>
+            </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            {activityNames.map((name) => {
-              const isCustom = !activityCategories.includes(name);
-              const Icon = isCustom ? Tag : icons[name];
-              return (
-                <div key={name} className="relative min-w-0">
+            {!session && (
+              <>
+                <input
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder={selectedActivity === "Other" ? "Enter a custom activity name (optional)" : "What are you working on? (Optional)"}
+                  aria-label={selectedActivity === "Other" ? "Custom activity name (optional)" : "Session description (optional)"}
+                  maxLength={60}
+                  className="dashboard-field mb-3 w-full px-3 py-2.5"
+                />
+                <button
+                  onClick={startTimer}
+                  disabled={snapshot === null}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-300 py-3 font-semibold text-slate-950 hover:bg-teal-200"
+                >
+                  <Play size={18} /> Start Timer
+                </button>
+              </>
+            )}
+
+            {session && (
+              <div className="flex gap-3">
+                {session.running ? (
                   <button
-                    type="button"
-                    disabled={!!session || snapshot === null}
-                    aria-pressed={selectedActivity === name}
-                    onClick={() => setSelected(name)}
-                    className={`w-full h-full p-4 rounded-xl border flex flex-col items-center gap-3 transition ${
-                      selectedActivity === name
-                        ? "border-teal-400 bg-teal-500/10 text-teal-400"
-                        : "border-slate-700 bg-[#0b1120] hover:border-teal-400"
-                    }`}
+                    onClick={pauseTimer}
+                    className="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 px-2 py-3 rounded-xl flex items-center justify-center gap-2 font-semibold"
                   >
-                    <Icon size={23} aria-hidden="true" />
-                    <span className="text-sm wrap-anywhere max-w-full">{name}</span>
+                    <Pause size={18} /> Pause
                   </button>
-                  {isCustom && (
+                ) : (
+                  <button
+                    onClick={resumeTimer}
+                    className="flex-1 bg-teal-500 hover:bg-teal-400 text-slate-950 px-2 py-3 rounded-xl flex items-center justify-center gap-2 font-semibold"
+                  >
+                    <Play size={18} /> Resume
+                  </button>
+                )}
+
+                <button
+                  onClick={stopTimer}
+                  className="flex-1 bg-rose-500 hover:bg-rose-400 text-slate-950 px-2 py-3 rounded-xl flex items-center justify-center gap-2 font-semibold"
+                >
+                  <Square size={16} /> Stop & Save
+                </button>
+              </div>
+            )}
+          </section>
+
+          {/* Activities */}
+          <section className="dashboard-panel p-4 sm:p-6 lg:col-start-1 lg:row-start-2">
+            <h2 className="mb-4 flex items-center gap-3 text-lg font-semibold">
+              <span className="dashboard-heading-icon"><Tag size={18} aria-hidden="true" /></span>
+              Choose Activity
+            </h2>
+
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              {activityNames.map((name) => {
+                const isCustom = !activityCategories.includes(name);
+                const Icon = isCustom ? Tag : icons[name];
+                return (
+                  <div key={name} className="relative min-w-0">
                     <button
                       type="button"
-                      onClick={() => deleteCustomActivity(name)}
-                      aria-label={`Delete custom activity ${name}`}
-                      title="Delete custom activity"
-                      className="absolute top-1 right-1 rounded-lg p-2 text-slate-400 hover:bg-rose-400/10 hover:text-rose-400"
+                      disabled={!!session || snapshot === null}
+                      aria-pressed={selectedActivity === name}
+                      onClick={() => setSelected(name)}
+                      className={`flex h-full w-full flex-col items-center gap-2 rounded-xl border px-3 py-3.5 transition-colors ${
+                        selectedActivity === name
+                          ? "border-teal-400/70 bg-teal-300/10 text-teal-300"
+                          : "dashboard-inset text-slate-200 hover:border-teal-400/70"
+                      }`}
                     >
-                      <Trash2 size={16} aria-hidden="true" />
+                      <Icon size={23} aria-hidden="true" />
+                      <span className="text-sm wrap-anywhere max-w-full">{name}</span>
                     </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+                    {isCustom && (
+                      <button
+                        type="button"
+                        onClick={() => deleteCustomActivity(name)}
+                        aria-label={`Delete custom activity ${name}`}
+                        title="Delete custom activity"
+                        className="absolute top-1 right-1 rounded-lg p-2 text-slate-400 hover:bg-rose-400/10 hover:text-rose-400"
+                      >
+                        <Trash2 size={16} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
 
-          <form onSubmit={addCustomActivity} className="flex gap-2 mt-5">
-            <input
-              value={customActivityName}
-              onChange={(event) => setCustomActivityName(event.target.value)}
-              placeholder="Add a custom activity…"
-              aria-label="Add custom activity"
-              maxLength={60}
-              disabled={!!session || snapshot === null}
-              className="flex-1 min-w-0 bg-[#0b1120] border border-slate-700 rounded-xl p-3 outline-none focus:border-teal-400"
-            />
-            <button
-              type="submit"
-              disabled={!!session || snapshot === null || !customActivityName.trim()}
-              className="bg-teal-500 hover:bg-teal-400 text-slate-950 px-4 rounded-xl font-semibold"
-            >
-              Add
-            </button>
-          </form>
-        </section>
+            <form onSubmit={addCustomActivity} className="flex gap-2 mt-5">
+              <input
+                value={customActivityName}
+                onChange={(event) => setCustomActivityName(event.target.value)}
+                placeholder="Add a custom activity…"
+                aria-label="Add custom activity"
+                maxLength={60}
+                disabled={!!session || snapshot === null}
+                className="dashboard-field min-w-0 flex-1 px-3 py-2.5"
+              />
+              <button
+                type="submit"
+                disabled={!!session || snapshot === null || !customActivityName.trim()}
+                className="rounded-xl border border-teal-400/40 bg-teal-400/10 px-4 font-semibold text-teal-300 hover:bg-teal-400/20"
+              >
+                Add
+              </button>
+            </form>
+          </section>
 
-        {/* Weekly Summary */}
-        <section className="bg-[#151f32] border border-slate-800 rounded-2xl p-6 mb-8">
+          {/* Today's Summary */}
+          <section id="summary" aria-labelledby="today-title" className="dashboard-panel scroll-mt-5 p-4 sm:p-6 lg:col-start-2 lg:row-start-1">
+            <h2 id="today-title" className="flex items-center gap-3 text-lg font-semibold">
+              <span className="dashboard-heading-icon"><Clock size={18} aria-hidden="true" /></span>
+              Today’s Summary
+            </h2>
+            <div className="mb-3 mt-4 flex flex-wrap items-baseline justify-between gap-2 rounded-xl bg-teal-300/8 px-3 py-3">
+              <p className="text-sm font-medium text-slate-300">Total tracked today</p>
+              <p className="font-mono text-2xl font-semibold tabular-nums text-teal-300">
+                {formatTime(summary?.seconds ?? 0)}
+              </p>
+            </div>
+            <dl className="divide-y divide-slate-700/60">
+              {activityCategories.map((name) => {
+                const Icon = icons[name];
+                return (
+                  <div key={name} className="flex items-center justify-between gap-3 px-1 py-1.5 text-sm">
+                    <dt className="flex items-center gap-2.5 text-slate-300">
+                      <Icon size={15} className="text-teal-400/80" aria-hidden="true" />
+                      {name}
+                    </dt>
+                    <dd className="font-mono tabular-nums">{formatTime(summary?.totals.get(name) ?? 0)}</dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </section>
 
-          <h2 className="text-xl font-semibold mb-2">
-            Weekly Activity Summary
-          </h2>
+          {/* Weekly Summary */}
+          <section className="dashboard-panel p-4 sm:p-6 lg:col-start-2 lg:row-start-2">
+            <h2 className="flex items-center gap-3 text-lg font-semibold">
+              <span className="dashboard-heading-icon"><ChartNoAxesColumnIncreasing size={18} aria-hidden="true" /></span>
+              Weekly Activity Summary
+            </h2>
+            <p className="mb-4 mt-2 text-sm text-slate-400">Tracked hours over the last 7 days</p>
 
-          <p className="text-sm text-slate-400 mb-6">
-            Your tracked hours over the last 7 days
-          </p>
+            <div className="h-48 w-full sm:h-52">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                <BarChart data={weeklyData}>
 
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={weeklyData}>
+                  <CartesianGrid vertical={false} strokeDasharray="3 5" stroke="#34465a" />
 
-                <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+                  <XAxis
+                    dataKey="day"
+                    stroke="#a3b6c8"
+                    tickLine={false}
+                    tick={{ fontSize: 12 }}
+                  />
 
-                <XAxis
-                  dataKey="day"
-                  stroke="#94a3b8"
-                />
+                  <YAxis
+                    stroke="#a3b6c8"
+                    tickLine={false}
+                    tick={{ fontSize: 12 }}
+                    label={{
+                      value: "Hours",
+                      angle: -90,
+                      position: "insideLeft",
+                      fill: "#94a3b8",
+                    }}
+                  />
 
-                <YAxis
-                  stroke="#94a3b8"
-                  label={{
-                    value: "Hours",
-                    angle: -90,
-                    position: "insideLeft",
-                    fill: "#94a3b8",
-                  }}
-                />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "#131c27",
+                      border: "1px solid #334155",
+                      borderRadius: "10px",
+                    }}
+                    formatter={(value) => [`${Number(value.toFixed(2))} hours`, "Tracked"]}
+                  />
 
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "#151f32",
-                    border: "1px solid #334155",
-                    borderRadius: "10px",
-                  }}
-                  formatter={(value) => [`${Number(value.toFixed(2))} hours`, "Tracked"]}
-                />
+                  <Bar
+                    dataKey="hours"
+                    fill="#62e6ce"
+                    radius={[6, 6, 0, 0]}
+                  />
 
-                <Bar
-                  dataKey="hours"
-                  fill="#2dd4bf"
-                  radius={[6, 6, 0, 0]}
-                />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
 
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-
-        </section>
+          </section>
+        </div>
 
         {/* History */}
-        <section className="bg-[#151f32] border border-slate-800 rounded-2xl p-5 sm:p-6">
+        <section id="history" className="dashboard-panel scroll-mt-5 p-4 sm:p-6">
           <div className="flex flex-wrap justify-between items-center gap-2 mb-5">
-            <h2 className="text-xl font-semibold">Activity History</h2>
+            <h2 className="flex items-center gap-3 text-lg font-semibold">
+              <span className="dashboard-heading-icon"><History size={18} aria-hidden="true" /></span>
+              Activity History
+            </h2>
             <div className="flex items-center gap-3">
               <span className="text-sm text-slate-400">
                 {hasHistoryFilter
@@ -514,14 +544,14 @@ export default function Home() {
                 type="button"
                 onClick={exportCsv}
                 disabled={snapshot === null}
-                className="rounded-xl border border-slate-700 bg-[#0b1120] px-3 py-2 text-sm font-semibold text-teal-400 hover:border-teal-400"
+                className="dashboard-inset inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-teal-300 hover:border-teal-400"
               >
-                Export CSV
+                <Download size={16} aria-hidden="true" /> Export CSV
               </button>
             </div>
           </div>
 
-          <div className="mb-5 grid grid-cols-1 items-end gap-3 sm:grid-cols-[auto_auto_1fr]">
+          <div className="dashboard-inset mb-4 grid grid-cols-1 items-end gap-3 rounded-xl p-3 sm:grid-cols-[auto_auto_1fr]">
             <label className="flex flex-col gap-2 text-sm text-slate-300">
               Start Date
               <input
@@ -531,7 +561,7 @@ export default function Home() {
                   const startDate = event.target.value;
                   setHistoryRange((range) => ({ ...range, startDate }));
                 }}
-                className="min-w-0 rounded-xl border border-slate-700 bg-[#0b1120] px-3 py-2 text-slate-100 scheme-dark"
+                className="dashboard-field min-w-0 px-3 py-2"
               />
             </label>
             <label className="flex flex-col gap-2 text-sm text-slate-300">
@@ -544,21 +574,21 @@ export default function Home() {
                   setHistoryRange((range) => ({ ...range, endDate }));
                 }}
                 aria-invalid={invalidRange}
-                className="min-w-0 rounded-xl border border-slate-700 bg-[#0b1120] px-3 py-2 text-slate-100 scheme-dark"
+                className="dashboard-field min-w-0 px-3 py-2"
               />
             </label>
             <button
               type="button"
               onClick={() => setHistoryRange(emptyHistoryRange)}
               disabled={!hasHistoryFilter}
-              className="justify-self-start rounded-xl border border-slate-700 bg-[#0b1120] px-3 py-2 text-sm font-semibold text-teal-400 hover:border-teal-400"
+              className="justify-self-start rounded-lg px-3 py-2 text-sm font-semibold text-teal-300 hover:bg-teal-400/10"
             >
               Clear Filter
             </button>
           </div>
 
           {visibleHistory.length === 0 ? (
-            <p role="status" className="text-center text-slate-400 py-8">
+            <p role="status" className="rounded-xl border border-dashed border-slate-700 px-4 py-8 text-center text-slate-400">
               {emptyHistoryMessage}
             </p>
           ) : (
@@ -567,7 +597,7 @@ export default function Home() {
                 const name = sessionName(item);
                 const isEditing = editingSession?.id === item.id;
                 return (
-                  <li key={item.id} className="rounded-xl bg-[#0b1120] p-4">
+                  <li key={item.id} className="dashboard-inset rounded-xl p-4">
                     <div className="flex justify-between items-center gap-3">
                       <div className="min-w-0">
                         <h3 className="font-medium wrap-anywhere">{name}</h3>
@@ -625,8 +655,10 @@ export default function Home() {
           )}
         </section>
 
+        <Thoughts />
+
         <footer className="text-center text-slate-400 text-sm mt-8">
-          TimeTrack · Track your time, improve your day.
+          TimeTrack
         </footer>
 
       </div>

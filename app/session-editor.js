@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { activityCategories, formatTime, sessionCategory, sessionEndTimestamp, sessionName } from "./tracker";
 
-const inputStyle = "min-w-0 rounded-xl border border-slate-700 bg-[#0b1120] px-3 py-2 text-slate-100 scheme-dark";
+const inputStyle = "dashboard-field min-w-0 px-3 py-2";
 const labelStyle = "flex min-w-0 flex-col gap-2 text-sm text-slate-300";
 
 function localDateTime(timestamp) {
@@ -93,7 +93,7 @@ export default function SessionEditor({ record, onSave, onCancel }) {
       </p>
       {saveError && <p role="alert" className="text-sm text-rose-300">{saveError}</p>}
       <div className="flex flex-wrap gap-2">
-        <button type="submit" className="rounded-xl bg-teal-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-teal-400">
+        <button type="submit" className="rounded-xl bg-teal-300 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-teal-200">
           Save Changes
         </button>
         <button type="button" onClick={onCancel} className="rounded-xl border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:border-teal-400">

@@ -1,4 +1,4 @@
-const storageKey = "timeTrack";
+export const trackerStorageKey = "timeTrack";
 const changeEvent = "timetrackchange";
 
 export const activityCategories = ["Study", "Work", "Cooking", "Cleaning", "Organizing", "Other"];
@@ -34,16 +34,20 @@ function parseStorage(value) {
   }
 }
 
+export function loadTrackerSnapshot(storage, parse = parseStorage) {
+  const saved = storage.getItem(trackerStorageKey);
+  if (saved !== null) return saved;
+
+  // Read sessions saved by the original tracker until the next write.
+  return JSON.stringify({
+    history: parse(storage.getItem("activityHistory")),
+    session: parse(storage.getItem("activeSession")),
+  });
+}
+
 export function readSnapshot() {
   try {
-    const saved = localStorage.getItem(storageKey);
-    if (saved !== null) return saved;
-
-    // Read sessions saved by the original tracker until the next write.
-    return JSON.stringify({
-      history: parseStorage(localStorage.getItem("activityHistory")),
-      session: parseStorage(localStorage.getItem("activeSession")),
-    });
+    return loadTrackerSnapshot(localStorage);
   } catch {
     return "{}";
   }
@@ -51,7 +55,7 @@ export function readSnapshot() {
 
 export function subscribeToTracker(onChange) {
   function handleStorage(event) {
-    if (event.key === null || event.key === storageKey) onChange();
+    if (event.key === null || event.key === trackerStorageKey) onChange();
   }
 
   window.addEventListener("storage", handleStorage);
@@ -62,27 +66,27 @@ export function subscribeToTracker(onChange) {
   };
 }
 
-export function readTracker(snapshot) {
-  const saved = parseStorage(snapshot);
-  const session = saved?.session;
-  const validSession =
-    typeof session?.activity === "string" &&
+export function isStoredSession(session) {
+  return typeof session?.activity === "string" &&
     (session.description == null || typeof session.description === "string") &&
     Number.isFinite(Date.parse(session.startTime)) &&
     (!session.running || Number.isFinite(session.startedAt));
+}
 
+export function isHistoryRecord(record) {
+  return (typeof record?.id === "number" || typeof record?.id === "string") &&
+    typeof record?.activity === "string" &&
+    (record.description == null || typeof record.description === "string") &&
+    Number.isFinite(record.duration) &&
+    record.duration >= 0 &&
+    Number.isFinite(Date.parse(record.date));
+}
+
+export function readTracker(snapshot) {
+  const saved = parseStorage(snapshot);
   return {
-    session: validSession ? session : null,
-    history: Array.isArray(saved?.history)
-      ? saved.history.filter((record) =>
-          (typeof record?.id === "number" || typeof record?.id === "string") &&
-          typeof record?.activity === "string" &&
-          (record.description == null || typeof record.description === "string") &&
-          Number.isFinite(record.duration) &&
-          record.duration >= 0 &&
-          Number.isFinite(Date.parse(record.date))
-        )
-      : [],
+    session: isStoredSession(saved?.session) ? saved.session : null,
+    history: Array.isArray(saved?.history) ? saved.history.filter(isHistoryRecord) : [],
     customActivities: Array.isArray(saved?.customActivities)
       ? saved.customActivities.filter((name) => typeof name === "string" && name.trim())
       : [],
@@ -90,7 +94,11 @@ export function readTracker(snapshot) {
 }
 
 export function saveTracker(tracker) {
-  localStorage.setItem(storageKey, JSON.stringify(tracker));
+  localStorage.setItem(trackerStorageKey, JSON.stringify(tracker));
+  notifyTrackerChanged();
+}
+
+export function notifyTrackerChanged() {
   window.dispatchEvent(new Event(changeEvent));
 }
 

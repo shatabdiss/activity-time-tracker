@@ -1,8 +1,9 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "TimeTrack · Personal Activity Tracker",
-  description: "Track your activities and review how you spend your time.",
+  title: "DayFlow – Activity & Reflection Tracker",
+  applicationName: "DayFlow",
+  description: "A personal space to track your time, organize daily activities, and save meaningful thoughts.",
 };
 
 export default function RootLayout({ children }) {

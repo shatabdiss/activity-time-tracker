@@ -46,6 +46,7 @@ import {
 } from "./tracker";
 import SessionEditor from "./session-editor";
 import Thoughts from "./thoughts";
+import DataManagement from "./data-management";
 
 const icons = {
   Study: BookOpen,
@@ -69,6 +70,7 @@ export default function Home() {
   const [customActivityName, setCustomActivityName] = useState("");
   const [historyRange, setHistoryRange] = useState(emptyHistoryRange);
   const [editingSession, setEditingSession] = useState(null);
+  const [restoreCount, setRestoreCount] = useState(0);
   const snapshot = useSyncExternalStore(subscribeToTracker, readSnapshot, serverSnapshot);
   const tracker = useMemo(() => readTracker(snapshot), [snapshot]);
   const { session, history, customActivities } = tracker;
@@ -139,7 +141,7 @@ export default function Home() {
       setStorageError("");
       return true;
     } catch {
-      setStorageError("TimeTrack couldn’t save to this browser. Check that local storage is available and try again.");
+      setStorageError("DayFlow couldn’t save to this browser. Check that local storage is available and try again.");
       return false;
     }
   }
@@ -239,7 +241,7 @@ export default function Home() {
     const { history: completed } = readTracker(readSnapshot());
     if (completed.length === 0) {
       setShowEmptyExportMessage(true);
-      return;
+      return false;
     }
 
     setShowEmptyExportMessage(false);
@@ -252,6 +254,16 @@ export default function Home() {
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return true;
+  }
+
+  function refreshRestoredData() {
+    setHistoryRange(emptyHistoryRange);
+    setEditingSession(null);
+    setShowEmptyExportMessage(false);
+    setStorageError("");
+    setRestoreCount((count) => count + 1);
+    setNow(Date.now());
   }
 
   const weeklyData = Array.from({ length: 7 }, (_, index) => {
@@ -279,20 +291,24 @@ export default function Home() {
             <span className="grid size-9 place-items-center rounded-xl bg-teal-300 text-slate-950">
               <Timer size={21} aria-hidden="true" />
             </span>
-            TimeTrack
+            DayFlow
           </a>
           <nav aria-label="Dashboard" className="flex flex-wrap gap-1 text-sm font-medium text-slate-300 sm:gap-3">
             <a href="#timer" className="rounded-lg px-2 py-2 hover:bg-teal-400/10 hover:text-teal-300">Timer</a>
             <a href="#summary" className="rounded-lg px-2 py-2 hover:bg-teal-400/10 hover:text-teal-300">Summary</a>
             <a href="#history" className="rounded-lg px-2 py-2 hover:bg-teal-400/10 hover:text-teal-300">History</a>
             <a href="#thoughts" className="rounded-lg px-2 py-2 hover:bg-teal-400/10 hover:text-teal-300">Thoughts</a>
+            <a href="#data-management" className="rounded-lg px-2 py-2 hover:bg-teal-400/10 hover:text-teal-300">Data</a>
           </nav>
         </div>
       </header>
 
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-7 sm:px-6 sm:pt-9 lg:px-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Activity Dashboard</h1>
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Activity &amp; Reflection Tracker</h1>
+            <p className="mt-2 text-slate-400">A personal space to track your time, organize daily activities, and save meaningful thoughts.</p>
+          </div>
           {now !== null && (
             <div className="dashboard-inset flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-slate-300">
               <CalendarDays size={16} className="text-teal-300" aria-hidden="true" />
@@ -655,10 +671,12 @@ export default function Home() {
           )}
         </section>
 
-        <Thoughts />
+        <Thoughts key={restoreCount} />
+
+        <DataManagement onExportCsv={exportCsv} onRestored={refreshRestoredData} />
 
         <footer className="text-center text-slate-400 text-sm mt-8">
-          TimeTrack
+          DayFlow
         </footer>
 
       </div>

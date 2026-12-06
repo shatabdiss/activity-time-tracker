@@ -1,10 +1,10 @@
-# TimeTrack – Personal Activity Tracker
+# DayFlow – Activity & Reflection Tracker
 
-A simple and intuitive activity tracking web application built with Next.js and React. TimeTrack helps users monitor their daily activities, manage completed sessions, and understand how they spend their time.
+A personal space to track your time, organize daily activities, and save meaningful thoughts. Built with Next.js and React.
 
 ## 🚀 Live Demo
 
-[Visit TimeTrack](YOUR_VERCEL_DEPLOYMENT_URL)
+[Visit DayFlow](YOUR_VERCEL_DEPLOYMENT_URL)
 
 ## ✨ Features
 
@@ -18,6 +18,8 @@ A simple and intuitive activity tracking web application built with Next.js and 
 - **Edit Sessions:** Update activity names, categories, descriptions, and session times.
 - **Delete Sessions:** Remove completed activity records.
 - **CSV Export:** Download activity history as a CSV file.
+- **Thoughts & Inspiration:** Save, search, filter, and favourite journal entries.
+- **Backup and Restore:** Export a complete JSON backup and merge it into or replace the data in another DayFlow browser profile.
 
 ## 🛠️ Technologies Used
 
@@ -67,12 +69,12 @@ npm run dev
 
 ## 📊 Data Storage
 
-TimeTrack uses browser LocalStorage to save activity sessions and custom activities.
+DayFlow uses browser LocalStorage to save completed sessions, custom activities, the current timer, and journal entries.
 
 - No account or login is required.
 - Data remains available in the same browser after refreshing the page.
 - Data is stored separately for each browser and device.
-- Clearing browser storage may remove saved activity records.
+- Clearing browser storage may remove all saved records. Under **Data Management**, use **Export Backup** to download a complete copy. **Import Backup** lets you merge missing records or replace your data after confirmation.
 
 ## 🌐 Deployment
 

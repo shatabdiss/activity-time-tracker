@@ -1,62 +1,13 @@
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Quote, Star, Trash2 } from "lucide-react";
 
-const categories = [
-  "Motivation",
-  "Life Lessons",
-  "Personal Growth",
-  "Study & Learning",
-  "Career",
-  "Relationships",
-  "Other",
-];
+import { categories, notesStorageKey, notifyNotesChanged, parseNotes, readNotesSnapshot, subscribeToNotes } from "./notes-storage";
+
 const emptyDraft = { quote: "", author: "", reflection: "", category: "Other" };
-const storageKey = "timeTrackThoughts";
-const notesChanged = "timetrackthoughtschange";
 const dateFormat = { year: "numeric", month: "short", day: "numeric" };
 const fieldStyle = "dashboard-field min-w-0 w-full px-3 py-2";
 const labelStyle = "flex min-w-0 flex-col gap-2 text-sm text-slate-300";
-
-function readSnapshot() {
-  try {
-    return localStorage.getItem(storageKey) ?? "[]";
-  } catch {
-    return "[]";
-  }
-}
-
-function serverSnapshot() {
-  return null;
-}
-
-function subscribe(onChange) {
-  function handleStorage(event) {
-    if (event.key === storageKey || event.key === null) onChange();
-  }
-
-  window.addEventListener("storage", handleStorage);
-  window.addEventListener(notesChanged, onChange);
-  return () => {
-    window.removeEventListener("storage", handleStorage);
-    window.removeEventListener(notesChanged, onChange);
-  };
-}
-
-function parseNotes(snapshot) {
-  try {
-    const notes = JSON.parse(snapshot);
-    return Array.isArray(notes) ? notes.filter((note) =>
-      typeof note?.id === "string" &&
-      typeof note.quote === "string" &&
-      typeof note.author === "string" &&
-      typeof note.reflection === "string" &&
-      categories.includes(note.category) &&
-      Number.isFinite(Date.parse(note.createdAt))
-    ) : [];
-  } catch {
-    return [];
-  }
-}
+const serverSnapshot = () => null;
 
 export default function Thoughts() {
   const [draft, setDraft] = useState(emptyDraft);
@@ -65,7 +16,7 @@ export default function Thoughts() {
   const [categoryFilter, setCategoryFilter] = useState("");
   const [error, setError] = useState("");
   const quoteInput = useRef(null);
-  const snapshot = useSyncExternalStore(subscribe, readSnapshot, serverSnapshot);
+  const snapshot = useSyncExternalStore(subscribeToNotes, readNotesSnapshot, serverSnapshot);
   const notes = useMemo(() => parseNotes(snapshot), [snapshot]);
   const keyword = query.trim().toLowerCase();
   const visibleNotes = notes.filter((note) =>
@@ -75,18 +26,18 @@ export default function Thoughts() {
 
   function updateNotes(update) {
     try {
-      const current = parseNotes(localStorage.getItem(storageKey));
+      const current = parseNotes(localStorage.getItem(notesStorageKey));
       const updated = update(current);
       if (!updated) {
         setError("This note was removed in another tab.");
         return false;
       }
-      localStorage.setItem(storageKey, JSON.stringify(updated));
-      window.dispatchEvent(new Event(notesChanged));
+      localStorage.setItem(notesStorageKey, JSON.stringify(updated));
+      notifyNotesChanged();
       setError("");
       return true;
     } catch {
-      setError("TimeTrack couldn’t save your notes. Check that browser storage is available and try again.");
+      setError("DayFlow couldn’t save your notes. Check that browser storage is available and try again.");
       return false;
     }
   }

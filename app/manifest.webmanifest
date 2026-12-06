@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "DayFlow – Activity & Reflection Tracker",
+  "short_name": "DayFlow",
+  "description": "A personal activity tracker and inspiration journal.",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#101822",
+  "background_color": "#0b1017",
+  "icons": [
+    {
+      "src": "/dayflow-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/dayflow-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
